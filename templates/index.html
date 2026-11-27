@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cos Blogs — Real Views on Cosmetic Products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="home">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand" id="homeLogo">
+        <span class="brand-mark">CB</span>
+        <span>
+          <strong>Cos Blogs</strong>
+          <small>Honest Beauty Views</small>
+        </span>
+      </a>
+      {% include "_site_navigation.html" %}
+
+      <div class="topbar-search">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search products, brands, skin types, or reviews..."
+          aria-label="Search cosmetic reviews"
+        />
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="openChatBtn" type="button">
+          <span class="sparkle">&#10024;</span> Ask CosBot
+        </button>
+        <button class="btn btn-primary" id="openWriteBtn" type="button">
+          + Write Review
+        </button>
+        <div id="authArea" class="auth-area">
+          <button class="btn btn-ghost" id="openAuthBtn" type="button">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Beauty discovery, with a point of view</span>
+          <h1>Beauty, personally.</h1>
+          <p>
+            Cos Blogs helps you discover products, compare honest reviews and make informed beauty choices, with grounded help from <strong>CosBot</strong>.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('brand_directory') }}">Explore Brands</a>
+            <a class="btn btn-outline btn-lg" href="{{ url_for('brand_directory') }}#directoryProducts">Discover Products</a>
+            <a class="btn btn-outline btn-lg" href="#products">Read Reviews</a>
+            <button class="btn btn-outline btn-lg" id="heroWriteBtn" type="button">Share a Review</button>
+            <button class="btn btn-outline btn-lg" id="heroChatBtn" type="button">
+              Meet CosBot
+            </button>
+          </div>
+          <div class="hero-stats-card" aria-label="Community stats">
+            <div class="stat-item">
+              <span class="stat-number" id="statReviews">0</span>
+              <span class="stat-label">Product Reviews</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statBrands">0</span>
+              <span class="stat-label">Brands Reviewed</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statAvgRating">0.0</span>
+              <span class="stat-label">Avg Rating / 5</span>
+            </div>
+          </div>
+        </div>
+        <figure class="hero-visual editorial-image-placeholder">
+          {% if hero_image %}
+            {% set hero_path = hero_image.approved_url or ("/static/" ~ hero_image.local_path) %}
+            <img src="{{ hero_path }}" alt="{{ hero_image.alt_text }}" loading="eager" decoding="async" />
+            {% if hero_image.attribution %}<figcaption class="hero-image-note">{{ hero_image.attribution }}</figcaption>{% endif %}
+          {% else %}
+            <div class="editorial-placeholder-art" role="img" aria-label="Approved beauty editorial photography not yet supplied">
+              <span class="editorial-placeholder-kicker">Beauty, personally</span>
+              <strong>Real routines.</strong>
+              <small>Honest reviews.</small>
+            </div>
+            <figcaption class="hero-image-note">Approved editorial image pending</figcaption>
+          {% endif %}
+        </figure>
+      </div>
+    </section>
+
+    <section class="audience-entry-section" aria-label="Explore by audience">
+      <div class="container audience-entry-grid">
+        <a class="audience-entry-card" href="{{ url_for('womens_beauty') }}">
+          <span class="eyebrow">Beauty, with context</span>
+          <h2>Women's Beauty</h2>
+          <span>Explore skincare, makeup, haircare and community reviews <span aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="audience-entry-card" href="{{ url_for('mens_grooming') }}">
+          <span class="eyebrow">A considered routine</span>
+          <h2>Men's Grooming</h2>
+          <span>Browse skincare, haircare, beard care and more <span aria-hidden="true">&rarr;</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-brands" aria-labelledby="homeBrandsHeading">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">A world of beauty, thoughtfully gathered</span>
+            <h2 id="homeBrandsHeading">Explore the brand directory</h2>
+          </div>
+          <a class="text-link" href="{{ url_for('brand_directory') }}">View all brands <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="brand-wordmark-grid" id="homeBrandList" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="trending-section" aria-labelledby="trendingHeading">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">From the catalogue</span>
+            <h2 id="trendingHeading">Discover products</h2>
+          </div>
+          <a class="text-link" href="{{ url_for('brand_directory') }}">Browse the directory <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="catalog-results home-product-grid" id="homeProducts" aria-live="polite">
+          <p class="catalog-empty">Loading catalogue products...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="category-section" aria-labelledby="categoryHeading">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Find your focus</span>
+            <h2 id="categoryHeading">Explore beauty by need</h2>
+          </div>
+        </div>
+        <div class="category-grid" id="discoveryCategories">
+          <button class="category-card" type="button" data-category="Skincare"><span class="category-art">S</span><span>Skincare</span></button>
+          <button class="category-card" type="button" data-category="Makeup"><span class="category-art">M</span><span>Makeup</span></button>
+          <button class="category-card" type="button" data-category="Haircare"><span class="category-art">H</span><span>Haircare</span></button>
+          <button class="category-card" type="button" data-category="Sun Care"><span class="category-art">SPF</span><span>Sun Care</span></button>
+          <button class="category-card" type="button" data-category="Fragrance"><span class="category-art">F</span><span>Fragrance</span></button>
+          <button class="category-card" type="button" data-category="Body Care"><span class="category-art">B</span><span>Body Care</span></button>
+          <button class="category-card" type="button" data-category="All"><span class="category-art">+</span><span>All Products</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="reviews-section">
+      <div class="container">
+        <div class="section-heading review-heading">
+          <div>
+            <span class="eyebrow">From the community</span>
+            <h2>Honest product reviews</h2>
+          </div>
+          <button class="btn btn-outline" id="openWriteBtnAbout" type="button">Write a review</button>
+        </div>
+        <div class="controls-bar review-controls" id="products">
+          <div class="category-pills" id="categoryPills" role="tablist" aria-label="Filter by category">
+            <button class="pill active" data-category="All" type="button">All</button>
+            <button class="pill" data-category="Skincare" type="button">Skincare</button>
+            <button class="pill" data-category="Makeup" type="button">Makeup</button>
+            <button class="pill" data-category="Haircare" type="button">Haircare</button>
+            <button class="pill" data-category="Beard Care" type="button">Beard Care</button>
+            <button class="pill" data-category="Sun Care" type="button">Sun Care</button>
+            <button class="pill" data-category="Fragrance" type="button">Fragrance</button>
+            <button class="pill" data-category="Body Care" type="button">Body Care</button>
+          </div>
+          <div class="select-filters">
+            <label class="filter-label">
+              Skin / Hair
+              <select id="skinFilter">
+                <option value="All">All Types</option>
+                <option value="Oily">Oily</option>
+                <option value="Dry">Dry</option>
+                <option value="Combination">Combination</option>
+                <option value="Sensitive">Sensitive</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </label>
+            <label class="filter-label">
+              Sort By
+              <select id="sortFilter">
+                <option value="newest">Newest</option>
+                <option value="helpful">Most Helpful</option>
+                <option value="highest">Highest Rated</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="reviewsStatus" class="reviews-status"></div>
+        <div id="reviewsGrid" class="reviews-grid"></div>
+      </div>
+    </section>
+
+    <section class="journal-section" aria-labelledby="journalHeading">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">The Cos Blogs edit</span>
+            <h2 id="journalHeading">Beauty education, without the noise</h2>
+          </div>
+        </div>
+        <div class="journal-grid">
+          <article class="journal-card">
+            <div class="journal-image-placeholder"><span>Sun care</span></div>
+            <div class="journal-card-copy">
+              <span class="journal-kicker">Guide</span>
+              <h3>Understanding SPF and PA</h3>
+              <p>A plain-language guide to UV protection, coverage and reapplication.</p>
+              <button class="text-link journal-chat-link" type="button" data-question="How do SPF and PA ratings work?">Ask CosBot <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </article>
+          <article class="journal-card">
+            <div class="journal-image-placeholder"><span>Ingredients</span></div>
+            <div class="journal-card-copy">
+              <span class="journal-kicker">Ingredients</span>
+              <h3>Read an ingredient list</h3>
+              <p>Learn what common actives do and why the full product formula matters.</p>
+              <button class="text-link journal-chat-link" type="button" data-question="Explain common skincare ingredients and how to use them safely">Ask CosBot <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </article>
+          <article class="journal-card">
+            <div class="journal-image-placeholder"><span>Routine</span></div>
+            <div class="journal-card-copy">
+              <span class="journal-kicker">Routine</span>
+              <h3>Build a basic skincare routine</h3>
+              <p>Start with gentle cleansing, moisturising and broad-spectrum sunscreen.</p>
+              <button class="text-link journal-chat-link" type="button" data-question="How do I build a basic skincare routine for my skin type?">Ask CosBot <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <div class="container about-panel">
+        <div class="editorial-about-placeholder" role="img" aria-label="Approved lifestyle beauty photograph pending">
+          <span>Editorial image</span>
+          <small>Awaiting licensed photography</small>
+        </div>
+        <div class="about-copy">
+          <span class="eyebrow">Meet the platform</span>
+          <h2>Beauty discovery, with context</h2>
+          <p>Cos Blogs brings catalogue details and personal experiences together. Reviews remain individual opinions, while product facts are shown only when supported by an official source.</p>
+          <button class="btn btn-primary" id="aboutChatBtn" type="button">Meet CosBot</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Chat Launcher -->
+  <button class="chat-fab" id="chatFab" type="button" aria-label="Open CosBot beauty assistant">
+    <span class="chat-fab-icon" aria-hidden="true">&#10024;</span>
+    <span>Beauty Assistant</span>
+  </button>
+
+  <!-- Review Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="detailModal" type="button" aria-label="Close">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- Write / Edit Review Modal -->
+  <div class="modal-backdrop hidden" id="writeModal" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <button class="modal-close" data-close="writeModal" type="button" aria-label="Close">&times;</button>
+      <h2 id="writeModalTitle">Write Your Cosmetic Review</h2>
+      <p class="modal-subtitle">Share your genuine experience so others can make smarter beauty picks.</p>
+
+      <form id="reviewForm" class="stack-form">
+        <input type="hidden" id="editingReviewId" value="" />
+
+        <div class="form-row">
+          <label>
+            Product Name *
+            <input type="text" id="formProductName" required placeholder="e.g., Hydro Boost Water Gel" />
+          </label>
+          <label>
+            Brand *
+            <input type="text" id="formBrand" required placeholder="e.g., Neutrogena" />
+          </label>
+        </div>
+
+        <div class="form-row three-col">
+          <label>
+            Category *
+            <select id="formCategory" required>
+              <option value="Skincare">Skincare</option>
+              <option value="Makeup">Makeup</option>
+              <option value="Haircare">Haircare</option>
+              <option value="Beard Care">Beard Care</option>
+              <option value="Sun Care">Sun Care</option>
+              <option value="Fragrance">Fragrance</option>
+              <option value="Body Care">Body Care</option>
+            </select>
+          </label>
+          <label>
+            Best For Skin/Hair
+            <select id="formSkinType">
+              <option value="All">All</option>
+              <option value="Oily">Oily</option>
+              <option value="Dry">Dry</option>
+              <option value="Combination">Combination</option>
+              <option value="Sensitive">Sensitive</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </label>
+          <label>
+            Price Paid (optional)
+            <input type="text" id="formPricePaid" placeholder="e.g., $19" />
+          </label>
+        </div>
+
+        <div class="form-row align-center">
+          <div>
+            <span class="field-caption">Your Rating *</span>
+            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Rating">
+              <button type="button" class="star-btn active" data-value="1">&#9733;</button>
+              <button type="button" class="star-btn active" data-value="2">&#9733;</button>
+              <button type="button" class="star-btn active" data-value="3">&#9733;</button>
+              <button type="button" class="star-btn active" data-value="4">&#9733;</button>
+              <button type="button" class="star-btn active" data-value="5">&#9733;</button>
+            </div>
+            <input type="hidden" id="formRating" value="5" />
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="formRepurchase" checked />
+            <span>I would repurchase this product</span>
+          </label>
+        </div>
+
+        <label>
+          Review Headline *
+          <input
+            type="text"
+            id="formTitle"
+            required
+            placeholder="Summarize your verdict in one compelling line"
+          />
+        </label>
+
+        <label>
+          Your Own View / Detailed Blog Review *
+          <textarea
+            id="formContent"
+            rows="4"
+            required
+            placeholder="Describe texture, finish, how long you tested it, who it works for, and your honest thoughts..."
+          ></textarea>
+        </label>
+
+        <div class="form-row">
+          <label>
+            Pros (optional)
+            <input type="text" id="formPros" placeholder="e.g., Lightweight, no white cast" />
+          </label>
+          <label>
+            Cons (optional)
+            <input type="text" id="formCons" placeholder="e.g., Strong scent, pricey" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label id="authorNameWrapper">
+            Your Name
+            <input type="text" id="formAuthorName" placeholder="e.g., Srusti N." />
+          </label>
+          <label>
+            Product Image URL (optional)
+            <input type="url" id="formImageUrl" placeholder="https://..." />
+          </label>
+        </div>
+
+        <p class="form-error hidden" id="reviewFormError"></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="writeModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveReviewBtn">Publish Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <button class="modal-close" data-close="authModal" type="button" aria-label="Close">&times;</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-mode="login" type="button">Sign In</button>
+        <button class="auth-tab" data-mode="register" type="button">Create Account</button>
+      </div>
+      <form id="authForm" class="stack-form">
+        <label>
+          Username *
+          <input type="text" id="authUsername" required placeholder="e.g., glow_diary" />
+        </label>
+        <label id="authDisplayWrap" class="hidden">
+          Display Name
+          <input type="text" id="authDisplayName" placeholder="e.g., Aanya Sharma" />
+        </label>
+        <label id="authSkinWrap" class="hidden">
+          Your Skin / Hair Type
+          <select id="authSkinType">
+            <option value="All">All</option>
+            <option value="Oily">Oily</option>
+            <option value="Dry">Dry</option>
+            <option value="Combination">Combination</option>
+            <option value="Sensitive">Sensitive</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </label>
+        <label>
+          Password *
+          <input type="password" id="authPassword" required placeholder="At least 4 characters" />
+        </label>
+        <p class="form-error hidden" id="authFormError"></p>
+        <button type="submit" class="btn btn-primary full-width" id="authSubmitBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LangChain + OpenRouter Chatbot Drawer -->
+  <aside class="chat-drawer hidden" id="chatDrawer" aria-label="CosBot Beauty and Skincare Assistant">
+    <div class="chat-header">
+      <div>
+        <div class="chat-title-row">
+          <h3>CosBot</h3>
+          <span class="chat-badge" id="openrouterStatusBadge">Checking...</span>
+        </div>
+        <p class="chat-subtitle">Beauty, skincare &amp; product guidance</p>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn" id="toggleSettingsBtn" type="button" title="OpenRouter Settings">&#9881;</button>
+        <button class="icon-btn" id="clearChatBtn" type="button" title="Clear chat">&#8635;</button>
+        <button class="icon-btn" id="closeChatBtn" type="button" title="Close">&times;</button>
+      </div>
+    </div>
+
+    <div class="chat-settings hidden" id="chatSettingsPanel">
+      <label>
+        OpenRouter Model
+        <select id="chatModelSelect"></select>
+      </label>
+      <small class="settings-hint">
+        The assistant uses the server's <strong>OPENROUTER_API_KEY</strong>. Configure it in the server environment; keys are never entered in your browser.
+      </small>
+    </div>
+
+    <div class="chat-product-context hidden" id="chatProductContext">
+      <span>Focused on: <strong id="chatProductHintLabel"></strong></span>
+      <button type="button" id="clearProductHintBtn">&times;</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-suggestions" id="chatSuggestions">
+      <button type="button" class="suggestion-chip">How do SPF and PA ratings work?</button>
+      <button type="button" class="suggestion-chip">Is CeraVe Moisturizing Cream heavy?</button>
+      <button type="button" class="suggestion-chip">Tell me about Rare Beauty blush</button>
+    </div>
+
+    <form class="chat-input-form" id="chatForm">
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="Ask about skincare, ingredients, or a product..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn btn-primary" id="chatSendBtn">Send</button>
+    </form>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a href="{{ url_for('index') }}">Cos Blogs</a>
+      <nav aria-label="Footer">
+        <a href="{{ url_for('brand_directory') }}">Brands</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/affiliate-disclosure">Affiliate disclosure</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='catalog.js') }}"></script>
+</body>
+</html>

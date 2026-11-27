@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogue Admin — Cos Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="admin">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Catalogue administration</small></span></a>
+      <a class="header-link" href="{{ url_for('brand_directory') }}">View directory</a>
+      <button class="btn btn-outline hidden" id="adminLogout" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="catalog-main admin-main container">
+    <section class="admin-heading"><span class="eyebrow">Private catalogue tools</span><h1>Manage brands &amp; products</h1><p>Only add product facts supported by an official product page. Upload a product packshot you have permission to use; unsupported image formats and remote image URLs are not accepted.</p></section>
+    <form class="admin-login card-panel" id="adminLoginForm">
+      <h2>Admin sign in</h2>
+      <p id="adminSetupNote">Use the administrator password configured in the server environment.</p>
+      <label>Admin password<input type="password" id="adminPassword" autocomplete="current-password" required /></label>
+      <p class="admin-message hidden" id="adminLoginMessage" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+    <section class="admin-workspace hidden" id="adminWorkspace">
+      <div class="admin-columns">
+        <form class="card-panel admin-form" id="brandForm">
+          <h2>Add a brand</h2>
+          <label>Brand name<input name="name" maxlength="120" required /></label>
+          <label>Category<select name="category"><option value="">Choose category</option><option>Skincare</option><option>Makeup</option><option>Haircare</option><option>Fragrance</option><option>Sun Care</option><option>Body Care</option></select></label>
+          <label>Brand description<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+          <label>Official brand website<input name="official_url" type="url" placeholder="https://brand.example" /></label>
+          <button class="btn btn-outline" type="submit">Add brand</button>
+          <p class="admin-message hidden" id="brandMessage" role="status"></p>
+        </form>
+        <form class="card-panel admin-form" id="brandDescriptionForm">
+          <h2>Edit a brand description</h2>
+          <label>Brand<select name="brand_slug" id="adminBrandSelect" required></select></label>
+          <label>Category<select name="category" id="adminBrandCategory"><option value="">Choose category</option><option>Skincare</option><option>Makeup</option><option>Haircare</option><option>Fragrance</option><option>Sun Care</option><option>Body Care</option></select></label>
+          <label>Description<textarea name="description" id="adminBrandDescription" rows="3" maxlength="2000"></textarea></label>
+          <label>Official brand website<input name="official_url" id="adminBrandOfficialUrl" type="url" placeholder="https://brand.example" /></label>
+          <label class="upload-field">Approved brand logo (JPEG, PNG, or WebP)<input name="logo_file" id="brandLogoFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <label class="checkbox-label"><input name="logo_rights_confirmed" id="brandLogoRightsConfirmed" type="checkbox" value="true" /><span>I have permission to publish this brand logo</span></label>
+          <div class="admin-image-preview hidden" id="brandLogoPreview" aria-live="polite"></div>
+          <button class="btn btn-outline" type="submit">Save description</button>
+          <p class="admin-message hidden" id="brandEditMessage" role="status"></p>
+        </form>
+      </div>
+      <form class="card-panel admin-form product-admin-form" id="productForm">
+        <h2 id="productFormHeading">Add a product</h2>
+        <input type="hidden" name="product_id" id="productId" />
+        <div class="form-row">
+          <label>Brand<select name="brand_slug" id="productBrand" required></select></label>
+          <label>Product name<input name="name" maxlength="200" required /></label>
+          <label>Category<select name="category" required>
+            <option value="">Choose category</option><option>Skincare</option><option>Sunscreen</option>
+            <option>Cleanser</option><option>Moisturizer</option><option>Serum</option>
+            <option>Makeup</option><option>Haircare</option><option>Beard Care</option><option>Fragrance</option><option>Body Care</option>
+          </select></label>
+          <label>Audience<select name="audience"><option value="unspecified">Unspecified — review before publishing</option><option value="women">Women's</option><option value="men">Men's</option><option value="unisex">Unisex</option></select></label>
+        </div>
+        <label>Official product description<textarea name="description" rows="4" maxlength="10000"></textarea></label>
+        <label>Key ingredients<textarea name="key_ingredients" rows="3" maxlength="3000" placeholder="Only enter ingredients verified from the official product information."></textarea></label>
+        <label>Verified benefits<textarea name="benefits" rows="3" maxlength="3000"></textarea></label>
+        <label>Potential limitations<textarea name="limitations" rows="3" maxlength="3000"></textarea></label>
+        <div class="form-row">
+          <label>Skin type suitability<input name="skin_types" placeholder="Dry, Sensitive" /></label>
+          <label>Hair type suitability<input name="hair_types" placeholder="Curly, Color-treated" /></label>
+        </div>
+        <label>How to use<textarea name="how_to_use" rows="3" maxlength="3000"></textarea></label>
+        <label>Official source URL<input name="source_url" type="url" placeholder="https://brand.example/product" /></label>
+        <div class="form-row">
+          <label>Amazon India URL<input name="amazon_url" type="url" placeholder="https://www.amazon.in/..."></label>
+          <label>Flipkart URL<input name="flipkart_url" type="url" placeholder="https://www.flipkart.com/..."></label>
+        </div>
+        <label class="upload-field">Product packshot (JPEG, PNG, WebP; up to 5 MB)<input name="image_file" id="productImage" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        <label class="checkbox-label"><input name="image_rights_confirmed" id="imageRightsConfirmed" type="checkbox" value="true" /><span>I have permission to publish this product photo</span></label>
+        <div class="admin-image-preview hidden" id="productImagePreview" aria-live="polite"></div>
+        <button class="btn btn-ghost hidden" type="button" id="removeProductImage">Remove current photograph</button>
+        <label class="checkbox-label"><input name="is_verified" type="checkbox" value="true" /><span>Product details and source checked against the official catalogue</span></label>
+        <div class="admin-form-actions"><button class="btn btn-primary" type="submit" id="saveProductButton">Save product</button><button class="btn btn-ghost hidden" type="button" id="cancelProductEdit">Cancel edit</button></div>
+        <p class="admin-message hidden" id="productMessage" role="status"></p>
+      </form>
+      <section class="card-panel admin-form image-admin-section">
+        <h2>Image library</h2>
+        <p>Upload an approved asset or provide an approved HTTPS image URL. New uploads remain pending until you approve them.</p>
+        <form id="imageForm" class="stack-form">
+          <div class="form-row">
+            <label>Image type<select name="image_type" required><option value="product">Product</option><option value="brand">Brand</option><option value="editorial">Editorial / homepage</option><option value="review">Review experience</option></select></label>
+            <label>Brand ID<input name="brand_id" inputmode="numeric" placeholder="Optional catalogue brand ID"></label>
+            <label>Product ID<input name="product_id" inputmode="numeric" placeholder="Optional catalogue product ID"></label>
+          </div>
+          <label>Alternative text *<input name="alt_text" maxlength="300" required placeholder="Describe the people, product and setting"></label>
+          <div class="form-row">
+            <label>Source URL<input name="source_url" type="url" placeholder="https://approved-source.example"></label>
+            <label>Approved HTTPS image URL<input name="approved_url" type="url" placeholder="Leave blank when uploading a file"></label>
+          </div>
+          <div class="form-row">
+            <label>License / permission note<textarea name="license_note" rows="2" maxlength="1000" placeholder="Pexels license, press permission, retailer authorization..."></textarea></label>
+            <label>Photographer / source attribution<textarea name="attribution" rows="2" maxlength="300"></textarea></label>
+          </div>
+          <label class="upload-field">Approved local image (JPEG, PNG, or WebP; optimized to WebP)<input name="image_file" id="centralImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="checkbox-label"><input name="rights_confirmed" id="centralImageRights" type="checkbox" value="true"><span>I have permission to publish this image</span></label>
+          <div class="admin-image-preview hidden" id="centralImagePreview"></div>
+          <button class="btn btn-primary" type="submit">Add image to library</button>
+          <p class="admin-message hidden" id="imageMessage" role="status"></p>
+        </form>
+        <div class="image-library-toolbar">
+          <label>Filter<select id="imageLibraryFilter"><option value="">All types</option><option value="product">Product</option><option value="brand">Brand</option><option value="editorial">Editorial</option><option value="review">Review</option></select></label>
+          <button class="btn btn-outline" type="button" id="refreshImageLibrary">Refresh</button>
+        </div>
+        <div id="imageLibrary"></div>
+      </section>
+      <section class="card-panel admin-form bulk-import-section">
+        <h2>Bulk product and image import</h2>
+        <p>Upload a UTF-8 CSV and image files together. Images match only when the CSV filename exactly matches an uploaded filename. Products are never assigned approximate matches.</p>
+        <details class="import-help">
+          <summary>Required product CSV columns</summary>
+          <code>Brand name, Product name, Category, Product description, Image filename, Official product page URL, Image source, Image licence/permission details</code>
+          <p>Optional column: Audience (women, men, or unisex; defaults to unspecified until reviewed). Brand names must already exist. Images match by exact filename including extension; unmatched product rows can still import without a photo. Matched images stay pending until approved.</p>
+        </details>
+        <p><a class="text-link" href="{{ url_for('api_admin_import_template', mode='products') }}">Download product CSV template</a></p>
+        <form id="bulkProductImportForm" class="stack-form bulk-import-form">
+          <label>Product CSV<input type="file" name="csv_file" accept=".csv,text/csv" required></label>
+          <label>Product packshot files (up to 30 images; 5 MB each)<input type="file" name="images" id="bulkProductImages" accept="image/jpeg,image/png,image/webp" multiple required></label>
+          <label class="checkbox-label"><input type="checkbox" name="permission_confirmed" value="true" required><span>I confirm I have permission to publish images in this batch</span></label>
+          <button class="btn btn-outline" type="button" data-import-preview="products">Preview product import</button>
+          <button class="btn btn-primary" type="button" data-import-commit="products" disabled>Import products</button>
+          <div class="bulk-image-preview" id="bulkProductImagePreview"></div>
+          <div class="bulk-import-report" id="bulkProductImportReport" aria-live="polite"></div>
+        </form>
+
+        <h3>Bulk editorial photography</h3>
+        <p>Use this separate manifest for licensed human lifestyle/editorial images. They remain pending until approved.</p>
+        <details class="import-help">
+          <summary>Required editorial CSV columns</summary>
+          <code>Image filename, Alt text, Image source, Image licence/permission details, Attribution</code>
+        </details>
+        <p><a class="text-link" href="{{ url_for('api_admin_import_template', mode='editorial') }}">Download editorial CSV template</a></p>
+        <form id="bulkEditorialImportForm" class="stack-form bulk-import-form">
+          <label>Editorial image CSV<input type="file" name="csv_file" accept=".csv,text/csv" required></label>
+          <label>Approved human editorial photographs (up to 30; 5 MB each)<input type="file" name="images" id="bulkEditorialImages" accept="image/jpeg,image/png,image/webp" multiple required></label>
+          <label class="checkbox-label"><input type="checkbox" name="permission_confirmed" value="true" required><span>I confirm I have permission to publish these editorial photographs</span></label>
+          <button class="btn btn-outline" type="button" data-import-preview="editorial">Preview editorial import</button>
+          <button class="btn btn-primary" type="button" data-import-commit="editorial" disabled>Import editorial photographs</button>
+          <div class="bulk-image-preview" id="bulkEditorialImagePreview"></div>
+          <div class="bulk-import-report" id="bulkEditorialImportReport" aria-live="polite"></div>
+        </form>
+      </section>
+      <section class="card-panel admin-products">
+        <div class="admin-products-heading"><h2>Catalogue products</h2><input id="adminProductSearch" type="search" placeholder="Filter products..." /></div>
+        <div class="admin-audience-tools">
+          <label class="checkbox-label" for="selectAllAdminProducts"><input id="selectAllAdminProducts" type="checkbox" /><span>Select all matching products</span></label>
+          <span id="adminAudienceSelectionCount" aria-live="polite">0 selected</span>
+          <label>Set audience for selected
+            <select id="bulkAudienceValue">
+              <option value="">Choose audience</option>
+              <option value="men">Men</option>
+              <option value="women">Women</option>
+              <option value="unisex">Unisex</option>
+              <option value="unspecified">Unspecified</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="button" id="assignSelectedAudience" disabled>Apply to selected</button>
+        </div>
+        <div id="adminProductList"></div>
+        <p class="admin-message hidden" id="adminListMessage" role="status"></p>
+      </section>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

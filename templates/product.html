@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ product.name }} by {{ product.brand }} — Cos Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="product" data-product-id="{{ product.id }}">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
+      {% include "_site_navigation.html" %}
+    </div>
+  </header>
+  <main class="catalog-main product-detail-main">
+    <div class="container">
+      <a class="back-link" href="{{ url_for('brand_collection', slug=product.brand_slug) }}">&larr; {{ product.brand }} collection</a>
+      <section class="product-detail">
+        <div class="product-detail-photo" id="productPhoto">
+          {% if product.image_path %}
+          <img src="{{ url_for('static', filename=product.image_path) }}" alt="Product photograph of {{ product.name }} by {{ product.brand }}" />
+          {% else %}
+          <div class="product-placeholder" role="img" aria-label="Product photograph not available">
+            <span>Product photo not supplied</span>
+            <small>A verified product image can be added by a catalogue admin.</small>
+          </div>
+          {% endif %}
+        </div>
+        <div class="product-detail-copy">
+          <a class="product-brand-link" href="{{ url_for('brand_collection', slug=product.brand_slug) }}">{{ product.brand }}</a>
+          <h1>{{ product.name }}</h1>
+          <span class="verified-label">{{ "Product details reviewed" if product.is_verified else "Product details awaiting verification" }}</span>
+          <p class="product-category">{{ product.category or "Category not specified" }} · {{ product.audience|capitalize }}</p>
+          <p class="product-description">{{ product.description or "An official product description has not been added yet." }}</p>
+          <div class="product-facts">
+            <section><h2>Key ingredients</h2><p>{{ product.key_ingredients or "Not verified or provided." }}</p></section>
+            <section><h2>Benefits</h2><p>{{ product.benefits or "Not verified or provided." }}</p></section>
+            <section><h2>Potential limitations</h2><p>{{ product.limitations or "Not specified." }}</p></section>
+            <section><h2>Skin suitability</h2><p>{{ product.skin_types.replace(",", ", ") or "Not specified." }}</p></section>
+            <section><h2>Hair suitability</h2><p>{{ product.hair_types.replace(",", ", ") or "Not specified." }}</p></section>
+            <section><h2>How to use</h2><p>{{ product.how_to_use or "Not verified or provided." }}</p></section>
+          </div>
+          {% if product.source_url and product.is_verified %}
+          <a class="text-link source-link" href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">View official product source <span aria-hidden="true">&nearr;</span></a>
+          {% endif %}
+          {% if product.amazon_url or product.flipkart_url or (product.source_url and product.is_verified) %}
+          <section class="where-to-buy">
+            <h2>Where to buy</h2>
+            <div class="purchase-links">
+              {% if product.source_url and product.is_verified %}<a href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">Official brand</a>{% endif %}
+              {% if product.amazon_url %}<a href="{{ product.amazon_url }}" target="_blank" rel="noopener noreferrer">Amazon India</a>{% endif %}
+              {% if product.flipkart_url %}<a href="{{ product.flipkart_url }}" target="_blank" rel="noopener noreferrer">Flipkart</a>{% endif %}
+            </div>
+            <small>Availability and prices are not verified by Cos Blogs. External retailer links open in a new tab.</small>
+          </section>
+          {% endif %}
+          <div class="product-actions">
+            <a class="btn btn-primary" href="{{ url_for('index') }}?review_brand={{ product.brand|urlencode }}&amp;review_product={{ product.name|urlencode }}#products">Write a review</a>
+            <button class="btn btn-outline" type="button" id="askProductCosbot">Ask CosBot</button>
+          </div>
+        </div>
+      </section>
+      {% if gallery %}
+      <section class="product-gallery" aria-labelledby="productGalleryHeading">
+        <div class="section-heading">
+          <div><span class="eyebrow">Approved imagery</span><h2 id="productGalleryHeading">Product gallery</h2></div>
+        </div>
+        <div class="product-gallery-grid">
+          {% for image in gallery %}
+          <a class="product-gallery-item" href="{{ image.approved_url or url_for('static', filename=image.local_path) }}" target="_blank" rel="noopener noreferrer">
+            <img src="{{ image.approved_url or url_for('static', filename=image.local_path) }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" />
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      <section class="product-reviews">
+        <div class="section-heading">
+          <div><span class="eyebrow">Community experiences</span><h2>Reviews for {{ product.name }}</h2></div>
+          <div class="rating-summary" id="productRatingSummary">No community ratings yet</div>
+        </div>
+        <div class="product-review-list" id="productReviews" aria-live="polite"></div>
+        <p class="catalog-error hidden" id="productError" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container"><a href="{{ url_for('index') }}">Cos Blogs</a><span>Product facts are shown only when supported by a catalogue source.</span></div></footer>
+  <script src="{{ url_for('static', filename='catalog.js') }}"></script>
+</body>
+</html>

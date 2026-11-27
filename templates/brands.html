@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beauty Brand Directory — Cos Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="brands">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
+      {% include "_site_navigation.html" %}
+      <a class="btn btn-primary" href="{{ url_for('admin_page') }}">Catalogue admin</a>
+    </div>
+  </header>
+  <main class="catalog-main">
+    <section class="catalog-hero container">
+      <span class="eyebrow">The beauty directory</span>
+      <h1>Brands worth getting to know.</h1>
+      <p>Explore beauty names, browse their product collections, and find community reviews. Product photography and product facts appear only when supplied and verified.</p>
+    </section>
+    <section class="container directory-section">
+      <div class="catalog-toolbar">
+        <label class="catalog-search">
+          <span class="sr-only">Search brands and products</span>
+          <input id="brandSearchInput" type="search" placeholder="Search brands, products, or ingredients..." autocomplete="off" />
+        </label>
+        <label class="filter-label">Category
+          <select id="directoryCategory">
+            <option value="">All categories</option>
+            <option>Skincare</option><option>Sunscreen</option><option>Cleanser</option>
+            <option>Moisturizer</option><option>Serum</option><option>Makeup</option><option>Beard Care</option>
+            <option>Haircare</option><option>Fragrance</option><option>Body Care</option>
+          </select>
+        </label>
+        <label class="filter-label">Sort
+          <select id="directorySort">
+            <option value="">Brand and product</option><option value="name_asc">Name A–Z</option>
+            <option value="name_desc">Name Z–A</option><option value="rating_desc">Top rated</option>
+            <option value="newest">Recently added</option>
+          </select>
+        </label>
+        <label class="filter-label">Skin type
+          <select id="directorySkin">
+            <option value="">All skin types</option>
+            <option>Oily</option><option>Dry</option><option>Combination</option>
+            <option>Sensitive</option><option>Normal</option>
+          </select>
+        </label>
+        <label class="filter-label">Hair type
+          <select id="directoryHair">
+            <option value="">All hair types</option>
+            <option>Straight</option><option>Wavy</option><option>Curly</option>
+            <option>Coily</option><option>Fine</option><option>Thick</option><option>Color-treated</option>
+          </select>
+        </label>
+      </div>
+      <p class="catalog-hint">Search results below match your query; brand cards remain a complete directory.</p>
+      <div class="catalog-results" id="directoryProducts" aria-live="polite"></div>
+      <button class="btn btn-outline load-more hidden" id="loadMoreProducts" type="button">Load more products</button>
+      <div class="section-heading directory-heading">
+        <div><span class="eyebrow">Browse alphabetically</span><h2>Beauty brands</h2></div>
+        <span class="catalog-count" id="brandCount"></span>
+      </div>
+      <div class="brand-directory-grid" id="brandDirectory" aria-live="polite"></div>
+      <p class="catalog-error hidden" id="catalogError" role="status"></p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container"><a href="{{ url_for('index') }}">Cos Blogs</a><span>Independent reviews. Product details subject to verification.</span></div></footer>
+  <script src="{{ url_for('static', filename='catalog.js') }}"></script>
+</body>
+</html>

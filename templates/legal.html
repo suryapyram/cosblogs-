@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} — Cos Blogs</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
+      {% include "_site_navigation.html" %}
+    </div>
+  </header>
+  <main class="catalog-main">
+    <section class="container legal-page">
+      <span class="eyebrow">Cos Blogs</span>
+      <h1>{{ page_heading }}</h1>
+      {% for paragraph in page_content %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container"><a href="{{ url_for('index') }}">Cos Blogs</a></div></footer>
+</body>
+</html>

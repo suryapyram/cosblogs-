@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ category_title }} — Cos Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="men" data-grooming-categories="{{ category_values|join(',') }}">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
+      {% include "_site_navigation.html" %}
+    </div>
+  </header>
+  <main class="catalog-main">
+    <section class="grooming-hero container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ url_for('index') }}">Home</a><span aria-hidden="true">/</span>
+        <a href="{{ url_for('mens_grooming') }}">Men's Grooming</a>
+        {% if category_slug %}<span aria-hidden="true">/</span><span>{{ category_title }}</span>{% endif %}
+      </nav>
+      <span class="eyebrow">Practical care, honest opinions</span>
+      <h1>{{ category_title }}</h1>
+      <p>Explore skincare, haircare, beard care, fragrance and body care from the existing Cos Blogs catalogue. Product details and reviews appear only when supplied; unisex products are included where they fit the category.</p>
+      <div class="grooming-type-details" aria-label="Grooming product types">
+        <p><strong>Skincare</strong><span>Face wash, moisturizers, sunscreen, serums and exfoliators</span></p>
+        <p><strong>Haircare</strong><span>Shampoo, conditioner, hair oils and styling products</span></p>
+        <p><strong>Beard care</strong><span>Beard wash, oils, balms and shaving products</span></p>
+        <p><strong>Fragrance &amp; body</strong><span>Perfume, deodorant, body sprays, wash and lotions</span></p>
+      </div>
+    </section>
+    <section class="container grooming-section">
+      <nav class="grooming-categories" aria-label="Grooming categories">
+        <a class="{{ 'active' if not category_slug else '' }}" href="{{ url_for('mens_grooming') }}">All grooming</a>
+        <a class="{{ 'active' if category_slug == 'skincare' else '' }}" href="{{ url_for('mens_grooming', category_slug='skincare') }}">Skincare</a>
+        <a class="{{ 'active' if category_slug == 'haircare' else '' }}" href="{{ url_for('mens_grooming', category_slug='haircare') }}">Haircare</a>
+        <a class="{{ 'active' if category_slug == 'beard-care' else '' }}" href="{{ url_for('mens_grooming', category_slug='beard-care') }}">Beard care</a>
+        <a class="{{ 'active' if category_slug == 'fragrance' else '' }}" href="{{ url_for('mens_grooming', category_slug='fragrance') }}">Fragrances</a>
+        <a class="{{ 'active' if category_slug == 'body-care' else '' }}" href="{{ url_for('mens_grooming', category_slug='body-care') }}">Body care</a>
+      </nav>
+      <div class="catalog-toolbar">
+        <label class="catalog-search"><span class="sr-only">Search grooming products</span><input id="menSearch" type="search" placeholder="Search products, brands, or ingredients..." autocomplete="off" /></label>
+        <label class="filter-label">Brand<select id="menBrand"><option value="">All brands</option></select></label>
+        <label class="filter-label">Product type
+          <select id="menCategory">
+            <option value="">All types</option>
+            {% for category in category_values %}<option>{{ category }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="filter-label">Skin type
+          <select id="menSkin">
+            <option value="">All skin types</option><option>Oily</option><option>Dry</option>
+            <option>Combination</option><option>Sensitive</option><option>Normal</option>
+          </select>
+        </label>
+        <label class="filter-label">Hair type
+          <select id="menHair">
+            <option value="">All hair types</option><option>Straight</option><option>Wavy</option>
+            <option>Curly</option><option>Coily</option><option>Fine</option>
+            <option>Thick</option><option>Color-treated</option>
+          </select>
+        </label>
+        <label class="filter-label">Sort
+          <select id="menSort">
+            <option value="">Brand and product</option><option value="name_asc">Name A–Z</option>
+            <option value="name_desc">Name Z–A</option><option value="rating_desc">Top rated</option>
+            <option value="newest">Recently added</option>
+          </select>
+        </label>
+      </div>
+      <p class="catalog-hint">Only existing catalogue entries are shown. Missing product facts, ratings and images are not filled with estimates.</p>
+      <div class="catalog-results product-grid" id="menProducts" aria-live="polite"></div>
+      <button class="btn btn-outline load-more hidden" id="menLoadMore" type="button">Load more products</button>
+      <p class="catalog-error hidden" id="menCatalogError" role="status"></p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container"><a href="{{ url_for('index') }}">Cos Blogs</a><span>Unisex products are included when the catalogue category is relevant.</span></div></footer>
+  <script src="{{ url_for('static', filename='catalog.js') }}"></script>
+</body>
+</html>

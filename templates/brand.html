@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ brand.name }} Products &amp; Reviews — Cos Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body data-page="brand" data-brand-slug="{{ brand.slug }}">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
+      {% include "_site_navigation.html" %}
+    </div>
+  </header>
+  <main class="catalog-main">
+    <section class="brand-hero container">
+      <a class="back-link" href="{{ url_for('brand_directory') }}">&larr; Brand directory</a>
+      <span class="eyebrow">Brand collection</span>
+      <h1>{{ brand.name }}</h1>
+      <p id="brandDescription">{{ brand.description or ("Explore products by " ~ brand.name ~ " and find matching community reviews.") }}</p>
+      <span class="catalog-count">{{ brand.product_count }} products listed</span>
+      {% if brand.category %}<span class="catalog-count">{{ brand.category }}</span>{% endif %}
+      {% if brand.official_url %}<a class="text-link" href="{{ brand.official_url }}" target="_blank" rel="noopener noreferrer">Official brand website <span aria-hidden="true">&nearr;</span></a>{% endif %}
+    </section>
+    <section class="container directory-section">
+      <div class="catalog-toolbar">
+        <label class="catalog-search"><span class="sr-only">Search {{ brand.name }} products</span><input id="brandProductSearch" type="search" placeholder="Search this collection..." autocomplete="off" /></label>
+        <label class="filter-label">Category
+          <select id="brandProductCategory">
+            <option value="">All categories</option>
+            <option>Skincare</option><option>Sunscreen</option><option>Cleanser</option>
+            <option>Moisturizer</option><option>Serum</option><option>Makeup</option><option>Beard Care</option>
+            <option>Haircare</option><option>Fragrance</option><option>Body Care</option>
+          </select>
+        </label>
+        <label class="filter-label">Sort
+          <select id="brandProductSort">
+            <option value="">Brand and product</option><option value="name_asc">Name A–Z</option>
+            <option value="name_desc">Name Z–A</option><option value="rating_desc">Top rated</option>
+            <option value="newest">Recently added</option>
+          </select>
+        </label>
+        <label class="filter-label">Skin type
+          <select id="brandProductSkin">
+            <option value="">All skin types</option>
+            <option>Oily</option><option>Dry</option><option>Combination</option>
+            <option>Sensitive</option><option>Normal</option>
+          </select>
+        </label>
+        <label class="filter-label">Hair type
+          <select id="brandProductHair">
+            <option value="">All hair types</option>
+            <option>Straight</option><option>Wavy</option><option>Curly</option>
+            <option>Coily</option><option>Fine</option><option>Thick</option><option>Color-treated</option>
+          </select>
+        </label>
+      </div>
+      <div class="catalog-results product-grid" id="brandProducts" aria-live="polite"></div>
+      <button class="btn btn-outline load-more hidden" id="brandLoadMore" type="button">Load more products</button>
+      <p class="catalog-error hidden" id="brandCatalogError" role="status"></p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container"><a href="{{ url_for('index') }}">Cos Blogs</a><span>Product imagery appears only when a verified photo has been uploaded.</span></div></footer>
+  <script src="{{ url_for('static', filename='catalog.js') }}"></script>
+</body>
+</html>
