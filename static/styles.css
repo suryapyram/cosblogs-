@@ -1705,6 +1705,14 @@ h1, h2, h3 {
 .grooming-hero {
   padding-top: clamp(42px, 7vw, 82px);
   padding-bottom: 24px;
+  margin-top: 24px;
+  padding-right: clamp(24px, 5vw, 64px);
+  padding-left: clamp(24px, 5vw, 64px);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 86% 12%, rgba(181, 149, 91, 0.22), transparent 35%),
+    linear-gradient(125deg, #172b26, #263c34 62%, #38443a);
+  color: #f7f3e9;
 }
 
 .grooming-hero h1 {
@@ -1715,9 +1723,15 @@ h1, h2, h3 {
   line-height: 0.98;
 }
 
+.grooming-hero .eyebrow,
+.grooming-hero .breadcrumbs,
+.grooming-hero .breadcrumbs a {
+  color: #d2bd8c;
+}
+
 .grooming-hero p {
   max-width: 70ch;
-  color: var(--muted);
+  color: #d8ded7;
 }
 
 .grooming-type-details {
@@ -1733,16 +1747,16 @@ h1, h2, h3 {
   gap: 4px;
   margin: 0;
   padding: 12px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(235, 225, 201, 0.24);
   font-size: 0.79rem;
 }
 
 .grooming-type-details strong {
-  color: var(--ink);
+  color: #f4e3ba;
 }
 
 .grooming-type-details span {
-  color: var(--muted);
+  color: #d8ded7;
 }
 
 .breadcrumbs {
@@ -1765,6 +1779,74 @@ h1, h2, h3 {
 .grooming-section {
   padding-top: 12px;
   padding-bottom: 60px;
+}
+
+.mens-brand-directory {
+  margin-bottom: 42px;
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid #e4dfd2;
+  border-radius: 22px;
+  background: #fbfaf6;
+  box-shadow: 0 18px 48px rgba(39, 49, 39, 0.06);
+}
+
+.mens-brand-directory .section-heading {
+  margin-bottom: 18px;
+}
+
+.mens-brand-directory .section-heading h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+}
+
+.men-brand-toolbar {
+  border-color: #e8e3d8;
+  border-radius: 14px;
+  background: #f3f1e9;
+}
+
+.mens-brand-category {
+  margin-top: 26px;
+}
+
+.mens-brand-category-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.mens-brand-category-heading h3 {
+  margin: 0;
+  color: #263c34;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.8rem;
+}
+
+.mens-brand-category-heading a {
+  color: #79633c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.men-brand-card {
+  min-height: 106px;
+  border-color: #e6e1d5;
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(197, 177, 130, 0.22), transparent 58%),
+    #fff;
+}
+
+.men-brand-card:hover {
+  border-color: #a58a56;
+}
+
+.men-brand-card .brand-wordmark {
+  color: #263c34;
 }
 
 .grooming-categories {

@@ -222,12 +222,14 @@ function initDirectoryPage() {
 
 function initBrandPage() {
   const slug = document.body.dataset.brandSlug;
+  const audience = document.body.dataset.brandAudience || "";
   const filters = () => readProductFilters("brandProduct");
   const refresh = () => fetchProducts({
     targetId: "brandProducts",
     loadMoreId: "brandLoadMore",
     filters: filters(),
     brand: slug,
+    audience,
   });
   ["brandProductSearch", "brandProductCategory", "brandProductSkin", "brandProductHair", "brandProductSort"]
     .forEach((id) => {
@@ -241,6 +243,7 @@ function initBrandPage() {
       loadMoreId: "brandLoadMore",
       filters: filters(),
       brand: slug,
+      audience,
       append: true,
     });
   });
@@ -248,11 +251,37 @@ function initBrandPage() {
 }
 
 async function initMenPage() {
+  const brandSearch = document.getElementById("menBrandSearch");
+  const brandCategory = document.getElementById("menBrandCategory");
+  const brandSections = [...document.querySelectorAll(".mens-brand-category")];
+  const filterBrandDirectory = () => {
+    const query = brandSearch.value.trim().toLowerCase();
+    let visibleBrands = 0;
+    brandSections.forEach((section) => {
+      const categoryMatches = !brandCategory.value || section.dataset.category === brandCategory.value;
+      let sectionBrands = 0;
+      section.querySelectorAll(".men-brand-card").forEach((card) => {
+        const matches = categoryMatches && card.dataset.brandName.includes(query);
+        card.classList.toggle("hidden", !matches);
+        if (matches) sectionBrands += 1;
+      });
+      section.classList.toggle("hidden", sectionBrands === 0);
+      visibleBrands += sectionBrands;
+    });
+    document.getElementById("menBrandEmpty").classList.toggle("hidden", visibleBrands > 0);
+  };
+  brandSearch.addEventListener("input", filterBrandDirectory);
+  brandCategory.addEventListener("change", filterBrandDirectory);
+  filterBrandDirectory();
+
   const categoryValues = document.body.dataset.groomingCategories
     .split(",")
     .map((category) => category.trim())
     .filter(Boolean);
   const brandFilter = document.getElementById("menBrand");
+  const mensBrandSlugs = new Set(
+    [...document.querySelectorAll(".men-brand-card")].map((card) => card.dataset.brandSlug),
+  );
   const refresh = (append = false) => fetchProducts({
     targetId: "menProducts",
     loadMoreId: "menLoadMore",
@@ -272,7 +301,7 @@ async function initMenPage() {
     const data = await catalogRequest("/api/brands");
     brandFilter.insertAdjacentHTML(
       "beforeend",
-      data.brands.map((brand) =>
+      data.brands.filter((brand) => mensBrandSlugs.has(brand.slug)).map((brand) =>
         `<option value="${catalogEscape(brand.slug)}">${catalogEscape(brand.name)}</option>`
       ).join(""),
     );

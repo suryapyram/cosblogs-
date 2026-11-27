@@ -47,17 +47,18 @@
           {% if product.source_url and product.is_verified %}
           <a class="text-link source-link" href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">View official product source <span aria-hidden="true">&nearr;</span></a>
           {% endif %}
-          {% if product.amazon_url or product.flipkart_url or (product.source_url and product.is_verified) %}
           <section class="where-to-buy">
             <h2>Where to buy</h2>
             <div class="purchase-links">
-              {% if product.source_url and product.is_verified %}<a href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">Official brand</a>{% endif %}
-              {% if product.amazon_url %}<a href="{{ product.amazon_url }}" target="_blank" rel="noopener noreferrer">Amazon India</a>{% endif %}
-              {% if product.flipkart_url %}<a href="{{ product.flipkart_url }}" target="_blank" rel="noopener noreferrer">Flipkart</a>{% endif %}
+              {% if product.is_verified and product.source_url %}<a href="{{ product.source_url }}" target="_blank" rel="noopener noreferrer">Official brand</a>{% endif %}
+              {% if product.is_verified and product.amazon_url %}<a href="{{ product.amazon_url }}" target="_blank" rel="noopener noreferrer">Amazon India</a>{% endif %}
+              {% if product.is_verified and product.flipkart_url %}<a href="{{ product.flipkart_url }}" target="_blank" rel="noopener noreferrer">Flipkart</a>{% endif %}
             </div>
-            <small>Availability and prices are not verified by Cos Blogs. External retailer links open in a new tab.</small>
+            {% if not product.is_verified or not (product.source_url or product.amazon_url or product.flipkart_url) %}
+            <p class="catalog-hint">Verified shopping links have not been added for this product.</p>
+            {% endif %}
+            <small>Availability and prices are not verified by Cos Blogs. External links open in a new tab.</small>
           </section>
-          {% endif %}
           <div class="product-actions">
             <a class="btn btn-primary" href="{{ url_for('index') }}?review_brand={{ product.brand|urlencode }}&amp;review_product={{ product.name|urlencode }}#products">Write a review</a>
             <button class="btn btn-outline" type="button" id="askProductCosbot">Ask CosBot</button>

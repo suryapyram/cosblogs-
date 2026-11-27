@@ -74,6 +74,16 @@ SEED_BRANDS = [
     "Olaplex",
     "Kérastase",
     "K18",
+    "Kiehl's",
+    "L'Oréal Men Expert",
+    "Beardo",
+    "Man Matters",
+    "Ustraa",
+    "Bombay Shaving Company",
+    "Gillette",
+    "Nivea Men",
+    "Davidoff",
+    "Armani",
 ]
 
 SEED_RHODE_PRODUCTS = [
@@ -549,35 +559,58 @@ def init_db(db_path: str | None = None, seed: bool = True) -> None:
         conn.commit()
 
 
-def list_brands(db_path: str | None = None) -> list[dict[str, Any]]:
-    """Return all brands with their catalogue product counts."""
+def list_brands(
+    db_path: str | None = None, audience: str = ""
+) -> list[dict[str, Any]]:
+    """Return brands with total or audience-specific catalogue product counts."""
+    clean_audience = audience.strip().lower()
+    if clean_audience and clean_audience not in {"men", "women"}:
+        raise ValueError("Audience must be men or women.")
+    product_count = (
+        "COUNT(p.id)"
+        if not clean_audience
+        else "SUM(CASE WHEN p.audience IN (?, 'unisex') THEN 1 ELSE 0 END)"
+    )
+    params = [] if not clean_audience else [clean_audience]
     with get_connection(db_path) as conn:
         rows = conn.execute(
-            """
+            f"""
             SELECT b.id, b.name, b.slug, b.description, b.category,
-                   b.official_url, b.logo_path, COUNT(p.id) AS product_count
+                   b.official_url, b.logo_path, {product_count} AS product_count
             FROM brands b
             LEFT JOIN products p ON p.brand_id = b.id
             GROUP BY b.id
             ORDER BY b.name COLLATE NOCASE
-            """
+            """,
+            params,
         ).fetchall()
     return [dict(row) for row in rows]
 
 
-def get_brand_by_slug(slug: str, db_path: str | None = None) -> dict[str, Any] | None:
-    """Return one brand and its product count by public slug."""
+def get_brand_by_slug(
+    slug: str, db_path: str | None = None, audience: str = ""
+) -> dict[str, Any] | None:
+    """Return one brand and its total or audience-specific product count."""
+    clean_audience = audience.strip().lower()
+    if clean_audience and clean_audience not in {"men", "women"}:
+        raise ValueError("Audience must be men or women.")
+    product_count = (
+        "COUNT(p.id)"
+        if not clean_audience
+        else "SUM(CASE WHEN p.audience IN (?, 'unisex') THEN 1 ELSE 0 END)"
+    )
+    params = [slug.strip()] if not clean_audience else [clean_audience, slug.strip()]
     with get_connection(db_path) as conn:
         row = conn.execute(
-            """
+            f"""
             SELECT b.id, b.name, b.slug, b.description, b.category,
-                   b.official_url, b.logo_path, COUNT(p.id) AS product_count
+                   b.official_url, b.logo_path, {product_count} AS product_count
             FROM brands b
             LEFT JOIN products p ON p.brand_id = b.id
             WHERE b.slug = ? COLLATE NOCASE
             GROUP BY b.id
             """,
-            (slug.strip(),),
+            params,
         ).fetchone()
     return dict(row) if row else None
 

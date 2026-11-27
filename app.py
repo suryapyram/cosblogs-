@@ -731,6 +731,22 @@ def create_app(db_path: str | None = None) -> Flask:
         "fragrance": ("Fragrance",),
         "body-care": ("Body Care",),
     }
+    mens_brand_categories = (
+        ("skincare", "Men's Skincare", (
+            "CeraVe", "The Ordinary", "Minimalist", "Kiehl's", "Cetaphil",
+            "L'Oréal Men Expert",
+        )),
+        ("haircare", "Haircare", (
+            "L'Oréal Men Expert", "Beardo", "Man Matters", "Ustraa",
+        )),
+        ("beard-care", "Beard & Grooming", (
+            "Beardo", "Man Matters", "Ustraa", "Bombay Shaving Company", "Gillette",
+        )),
+        ("body-care", "Body Care", (
+            "Nivea Men", "Beardo", "Ustraa", "Gillette",
+        )),
+        ("fragrance", "Fragrance", ("Dior", "Davidoff", "Armani")),
+    )
     all_grooming_categories = tuple(dict.fromkeys(
         category
         for categories in grooming_categories.values()
@@ -745,15 +761,39 @@ def create_app(db_path: str | None = None) -> Flask:
         category_titles = {
             "skincare": "Men's Skincare",
             "haircare": "Haircare",
-            "beard-care": "Beard Care",
-            "fragrance": "Fragrances",
+            "beard-care": "Beard & Grooming",
+            "fragrance": "Fragrance",
             "body-care": "Body Care",
         }
+        brands_by_name = {
+            brand["name"].casefold(): brand
+            for brand in list_brands(
+                db_path=app.config["COS_BLOGS_DB"], audience="men"
+            )
+        }
+        directory_categories = [
+            {
+                "slug": slug,
+                "title": title,
+                "brands": [
+                    brands_by_name[name.casefold()]
+                    for name in brand_names
+                    if name.casefold() in brands_by_name
+                ],
+            }
+            for slug, title, brand_names in mens_brand_categories
+            if not category_slug or category_slug == slug
+        ]
+        directory_brand_count = sum(
+            len(category["brands"]) for category in directory_categories
+        )
         return render_template(
             "men.html",
             category_slug=category_slug,
             category_title=category_titles.get(category_slug, "Men's Grooming"),
             category_values=grooming_categories.get(category_slug, all_grooming_categories),
+            directory_categories=directory_categories,
+            directory_brand_count=directory_brand_count,
         )
 
     @app.get("/brands")
@@ -762,10 +802,17 @@ def create_app(db_path: str | None = None) -> Flask:
 
     @app.get("/brands/<slug>")
     def brand_collection(slug: str):
-        brand = get_brand_by_slug(slug, db_path=app.config["COS_BLOGS_DB"])
+        audience = request.args.get("audience", "")
+        if audience not in {"", "men"}:
+            abort(400)
+        brand = get_brand_by_slug(
+            slug,
+            db_path=app.config["COS_BLOGS_DB"],
+            audience=audience,
+        )
         if not brand:
             abort(404)
-        return render_template("brand.html", brand=brand)
+        return render_template("brand.html", brand=brand, audience=audience)
 
     @app.get("/products/<int:product_id>")
     def product_detail(product_id: int):

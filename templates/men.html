@@ -23,23 +23,64 @@
         <a href="{{ url_for('mens_grooming') }}">Men's Grooming</a>
         {% if category_slug %}<span aria-hidden="true">/</span><span>{{ category_title }}</span>{% endif %}
       </nav>
-      <span class="eyebrow">Practical care, honest opinions</span>
+      <span class="eyebrow">The men's edit · Cos Blogs</span>
       <h1>{{ category_title }}</h1>
-      <p>Explore skincare, haircare, beard care, fragrance and body care from the existing Cos Blogs catalogue. Product details and reviews appear only when supplied; unisex products are included where they fit the category.</p>
+      <p>A considered directory of men's skincare, haircare, beard and grooming, body care, and fragrance brands. Browse brand collections and community reviews; product facts appear only when they have been supplied and reviewed.</p>
       <div class="grooming-type-details" aria-label="Grooming product types">
         <p><strong>Skincare</strong><span>Face wash, moisturizers, sunscreen, serums and exfoliators</span></p>
         <p><strong>Haircare</strong><span>Shampoo, conditioner, hair oils and styling products</span></p>
-        <p><strong>Beard care</strong><span>Beard wash, oils, balms and shaving products</span></p>
+        <p><strong>Beard &amp; grooming</strong><span>Beard care and shaving collections</span></p>
         <p><strong>Fragrance &amp; body</strong><span>Perfume, deodorant, body sprays, wash and lotions</span></p>
       </div>
     </section>
     <section class="container grooming-section">
+      <section class="mens-brand-directory" aria-labelledby="mensBrandDirectoryHeading">
+        <div class="section-heading">
+          <div><span class="eyebrow">Discover the labels</span><h2 id="mensBrandDirectoryHeading">Men's brand directory</h2></div>
+          <span class="catalog-count">{{ directory_brand_count }} brand placements</span>
+        </div>
+        <div class="catalog-toolbar men-brand-toolbar">
+          <label class="catalog-search">
+            <span class="sr-only">Search men's brands</span>
+            <input id="menBrandSearch" type="search" placeholder="Search men's brands..." autocomplete="off" />
+          </label>
+          <label class="filter-label">Category
+            <select id="menBrandCategory">
+              <option value="">All categories</option>
+              {% for category in directory_categories %}
+              <option value="{{ category.slug }}">{{ category.title }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <p class="catalog-hint">Brand collections link to the shared product catalogue. A collection with no products is waiting for verified catalogue entries.</p>
+        <div class="mens-brand-categories" id="menBrandCategories">
+          {% for category in directory_categories %}
+          <section class="mens-brand-category" data-category="{{ category.slug }}">
+            <div class="mens-brand-category-heading">
+              <h3>{{ category.title }}</h3>
+              <a href="{{ url_for('mens_grooming', category_slug=category.slug) }}">Explore category <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <div class="brand-directory-grid">
+              {% for brand in category.brands %}
+              <a class="brand-directory-card men-brand-card" href="{{ url_for('brand_collection', slug=brand.slug, audience='men') }}" data-brand-name="{{ brand.name|lower }}" data-brand-slug="{{ brand.slug }}">
+                <span class="brand-wordmark">{{ brand.name }}</span>
+                <span class="brand-product-count">{{ brand.product_count }} {{ 'product' if brand.product_count == 1 else 'products' }} listed</span>
+                <span class="brand-card-arrow" aria-hidden="true">&rarr;</span>
+              </a>
+              {% endfor %}
+            </div>
+          </section>
+          {% endfor %}
+        </div>
+        <p class="catalog-empty hidden" id="menBrandEmpty">No men's brands match your search.</p>
+      </section>
       <nav class="grooming-categories" aria-label="Grooming categories">
         <a class="{{ 'active' if not category_slug else '' }}" href="{{ url_for('mens_grooming') }}">All grooming</a>
         <a class="{{ 'active' if category_slug == 'skincare' else '' }}" href="{{ url_for('mens_grooming', category_slug='skincare') }}">Skincare</a>
         <a class="{{ 'active' if category_slug == 'haircare' else '' }}" href="{{ url_for('mens_grooming', category_slug='haircare') }}">Haircare</a>
-        <a class="{{ 'active' if category_slug == 'beard-care' else '' }}" href="{{ url_for('mens_grooming', category_slug='beard-care') }}">Beard care</a>
-        <a class="{{ 'active' if category_slug == 'fragrance' else '' }}" href="{{ url_for('mens_grooming', category_slug='fragrance') }}">Fragrances</a>
+        <a class="{{ 'active' if category_slug == 'beard-care' else '' }}" href="{{ url_for('mens_grooming', category_slug='beard-care') }}">Beard &amp; grooming</a>
+        <a class="{{ 'active' if category_slug == 'fragrance' else '' }}" href="{{ url_for('mens_grooming', category_slug='fragrance') }}">Fragrance</a>
         <a class="{{ 'active' if category_slug == 'body-care' else '' }}" href="{{ url_for('mens_grooming', category_slug='body-care') }}">Body care</a>
       </nav>
       <div class="catalog-toolbar">

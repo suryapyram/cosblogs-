@@ -361,6 +361,11 @@ class CosBlogsTestCase(unittest.TestCase):
         self.assertIn(b"Product photo not supplied", self.client.get(
             f"/products/{rhode_products['products'][0]['id']}"
         ).data)
+        product_page = self.client.get(
+            f"/products/{rhode_products['products'][0]['id']}"
+        )
+        self.assertIn(b"Where to buy", product_page.data)
+        self.assertIn(b"Verified shopping links have not been added", product_page.data)
 
         rare_products = self.client.get("/api/products?brand=rare-beauty")
         self.assertEqual(rare_products.get_json()["total"], 1)
@@ -378,6 +383,32 @@ class CosBlogsTestCase(unittest.TestCase):
         self.assertIn(b"Men&#39;s Grooming", landing.data)
         self.assertIn(b"menBrand", landing.data)
         self.assertIn(b"menSort", landing.data)
+        self.assertIn(b"Men's brand directory", landing.data)
+        for brand_name in (
+            "CeraVe", "The Ordinary", "Minimalist", "Kiehl&#39;s", "Cetaphil",
+            "L&#39;Oréal Men Expert", "Beardo", "Man Matters", "Ustraa",
+            "Bombay Shaving Company", "Gillette", "Nivea Men", "Dior",
+            "Davidoff", "Armani",
+        ):
+            self.assertIn(brand_name.encode("utf-8"), landing.data)
+        for path in (
+            "/brands/cerave", "/brands/the-ordinary", "/brands/minimalist",
+            "/brands/kiehl-s", "/brands/cetaphil", "/brands/l-or-al-men-expert",
+            "/brands/beardo", "/brands/man-matters", "/brands/ustraa",
+            "/brands/bombay-shaving-company", "/brands/gillette",
+            "/brands/nivea-men", "/brands/dior", "/brands/davidoff",
+            "/brands/armani",
+        ):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+        mens_cerave = self.client.get("/brands/cerave?audience=men")
+        self.assertEqual(mens_cerave.status_code, 200)
+        self.assertIn(b'data-brand-audience="men"', mens_cerave.data)
+        self.assertEqual(self.client.get("/brands/cerave?audience=invalid").status_code, 400)
+        for category in (
+            "Men&#39;s Skincare", "Haircare", "Beard &amp; Grooming", "Body Care",
+            "Fragrance",
+        ):
+            self.assertIn(category.encode("utf-8"), landing.data)
         self.assertEqual(
             self.client.get("/api/products?audience=invalid").status_code, 400
         )
@@ -388,7 +419,6 @@ class CosBlogsTestCase(unittest.TestCase):
             0,
             "Unclassified existing products must not be assumed to target men.",
         )
-
         self.login_admin()
         created = self.client.post(
             "/api/admin/products",
@@ -411,6 +441,37 @@ class CosBlogsTestCase(unittest.TestCase):
         detail = self.client.get(f"/products/{product['id']}")
         self.assertEqual(detail.status_code, 200)
         self.assertIn(b"Beard Care", detail.data)
+
+    def test_where_to_buy_only_shows_verified_catalogue_links(self) -> None:
+        unverified = save_catalog_product(
+            {
+                "brand_slug": "cerave",
+                "name": "Unverified test listing",
+                "category": "Skincare",
+                "audience": "men",
+                "amazon_url": "https://example.test/retailer",
+            },
+            db_path=self.tmp.name,
+        )
+        unverified_page = self.client.get(f"/products/{unverified['id']}")
+        self.assertIn(b"Verified shopping links have not been added", unverified_page.data)
+        self.assertNotIn(b"Amazon India", unverified_page.data)
+
+        verified = save_catalog_product(
+            {
+                "brand_slug": "cerave",
+                "name": "Verified test listing",
+                "category": "Skincare",
+                "audience": "men",
+                "source_url": "https://example.test/brand/product",
+                "amazon_url": "https://example.test/retailer",
+                "is_verified": True,
+            },
+            db_path=self.tmp.name,
+        )
+        verified_page = self.client.get(f"/products/{verified['id']}")
+        self.assertIn(b"Amazon India", verified_page.data)
+        self.assertIn(b'href="https://example.test/retailer"', verified_page.data)
 
     def test_bulk_and_individual_audience_assignment_and_public_filters(self) -> None:
         denied = self.client.post(

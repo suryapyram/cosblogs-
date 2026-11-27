@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
 </head>
-<body data-page="brand" data-brand-slug="{{ brand.slug }}">
+<body data-page="brand" data-brand-slug="{{ brand.slug }}" data-brand-audience="{{ audience }}">
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">CB</span><span><strong>Cos Blogs</strong><small>Honest Beauty Views</small></span></a>
@@ -18,8 +18,8 @@
   </header>
   <main class="catalog-main">
     <section class="brand-hero container">
-      <a class="back-link" href="{{ url_for('brand_directory') }}">&larr; Brand directory</a>
-      <span class="eyebrow">Brand collection</span>
+      <a class="back-link" href="{{ url_for('mens_grooming') if audience == 'men' else url_for('brand_directory') }}">&larr; {{ "Men's brand directory" if audience == "men" else "Brand directory" }}</a>
+      <span class="eyebrow">{{ "Men's brand collection" if audience == "men" else "Brand collection" }}</span>
       <h1>{{ brand.name }}</h1>
       <p id="brandDescription">{{ brand.description or ("Explore products by " ~ brand.name ~ " and find matching community reviews.") }}</p>
       <span class="catalog-count">{{ brand.product_count }} products listed</span>
